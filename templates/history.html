@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}VeriNews - Search History{% endblock %}
+{% block page_title %}Evaluation History{% endblock %}
+{% block page_subtitle %}Audit trail of previously analyzed news segments and verification results{% endblock %}
+
+{% block content %}
+<div class="history-actions-row">
+    <!-- Search Bar -->
+    <div class="search-box-container">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="history-search" onkeyup="filterHistoryTable()" placeholder="Search logs by keyword, model, or label...">
+    </div>
+    
+    <!-- Action controls -->
+    <div class="action-buttons">
+        <a href="{{ url_for('export_csv') }}" class="btn btn-secondary btn-sm" id="btn-export">
+            <i class="fa-solid fa-file-arrow-down"></i> Export Report (CSV)
+        </a>
+        <button onclick="clearAllHistory()" class="btn btn-danger btn-sm" id="btn-clear">
+            <i class="fa-solid fa-trash-can"></i> Clear All Logs
+        </button>
+    </div>
+</div>
+
+<div class="panel-glass table-panel">
+    <div class="panel-header">
+        <h3><i class="fa-solid fa-clock-rotate-left"></i> Historic Prediction Logs</h3>
+        <p>Real-time records of text segments sent to the categorization core engine.</p>
+    </div>
+    
+    <div class="table-container">
+        {% if history %}
+            <table class="history-table" id="history-data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 15%;">Timestamp</th>
+                        <th style="width: 15%;">Classifier Used</th>
+                        <th style="width: 15%;">Classification Verdict</th>
+                        <th style="width: 15%;">Confidence Rating</th>
+                        <th style="width: 40%;">Analyzed Content Preview</th>
+                    </tr>
+                </thead>
+                <tbody id="history-tbody">
+                    {% for row in history %}
+                        <tr>
+                            <td class="timestamp-val">{{ row['timestamp'] }}</td>
+                            <td>
+                                <span class="pill-badge dark">{{ row['model_used'].replace('_', ' ').title() }}</span>
+                            </td>
+                            <td>
+                                {% if row['prediction'] == 'Real News' %}
+                                    <span class="pill-badge real-badge"><i class="fa-solid fa-circle-check"></i> Real News</span>
+                                {% else %}
+                                    <span class="pill-badge fake-badge"><i class="fa-solid fa-circle-xmark"></i> Fake News</span>
+                                {% endif %}
+                            </td>
+                            <td class="numeric-val highlight">{{ (row['confidence'] * 100) | round(1) }}%</td>
+                            <td class="preview-text" title="{{ row['news_text'] }}">{{ row['news_text'] }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <!-- History Empty State -->
+            <div class="empty-state inline-empty" id="history-empty-wrapper">
+                <i class="fa-solid fa-folder-open empty-icon"></i>
+                <h4>No Prediction Records Found</h4>
+                <p>You haven't run any classifications yet. Analyze articles on the Fact Checker page to build an audit history.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

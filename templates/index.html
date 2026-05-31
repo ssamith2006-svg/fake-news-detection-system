@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}VeriNews - Fake News Predictor{% endblock %}
+{% block page_title %}Fact Checker & Predictor{% endblock %}
+{% block page_subtitle %}Analyze news text or web URLs using advanced NLP classification models{% endblock %}
+
+{% block content %}
+<div class="predictor-grid">
+    <!-- Left Column: Input Panel -->
+    <div class="panel-glass input-panel">
+        <!-- Tabs for Text vs URL prediction -->
+        <div class="tab-container">
+            <button class="tab-btn active" onclick="switchTab('text-tab')">
+                <i class="fa-solid fa-align-left"></i> Paste Article Text
+            </button>
+            <button class="tab-btn" onclick="switchTab('url-tab')">
+                <i class="fa-solid fa-link"></i> Analyze Article URL
+            </button>
+        </div>
+        
+        <!-- Text Tab Form -->
+        <div id="text-tab" class="tab-content active">
+            <div class="form-group">
+                <label for="news-text">News Article Body Text</label>
+                <textarea id="news-text" placeholder="Enter or paste the complete news article text here (minimum 15 characters)..." rows="12"></textarea>
+            </div>
+        </div>
+        
+        <!-- URL Tab Form -->
+        <div id="url-tab" class="tab-content">
+            <div class="form-group">
+                <label for="news-url">News Article Website URL</label>
+                <div class="input-with-icon">
+                    <i class="fa-solid fa-globe"></i>
+                    <input type="url" id="news-url" placeholder="https://example.com/news/article-headline">
+                </div>
+                <small class="help-text">Our engine will automatically crawl, clean, and analyze the page content.</small>
+            </div>
+        </div>
+        
+        <!-- Shared Settings -->
+        <div class="settings-row">
+            <div class="form-group select-wrapper">
+                <label for="model-selector">Classification Model</label>
+                <select id="model-selector">
+                    <option value="logistic_regression">Logistic Regression (Balanced & Fast)</option>
+                    <option value="naive_bayes">Naive Bayes (Best for short texts)</option>
+                    <option value="random_forest">Random Forest (Robust Ensemble)</option>
+                </select>
+            </div>
+            
+            <button id="analyze-btn" class="btn btn-primary" onclick="submitAnalysis()">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Run Analysis
+            </button>
+        </div>
+    </div>
+    
+    <!-- Right Column: Result Panel -->
+    <div class="panel-glass result-panel empty" id="result-wrapper">
+        <!-- Initial Placeholder State -->
+        <div class="placeholder-state">
+            <div class="pulse-ring">
+                <i class="fa-solid fa-brain"></i>
+            </div>
+            <h3>Awaiting Input</h3>
+            <p>Paste news content or insert an article link on the left panel, select your model, and press "Run Analysis" to run NLP evaluation.</p>
+        </div>
+        
+        <!-- Loading State -->
+        <div class="loading-state hidden">
+            <div class="spinner-container">
+                <div class="cyber-spinner"></div>
+                <i class="fa-solid fa-shield-halved spinner-icon"></i>
+            </div>
+            <h3>Running Classifier Engine</h3>
+            <p id="loading-message">Cleaning text, performing tokenization, extracting TF-IDF vectors, and evaluating weights...</p>
+        </div>
+        
+        <!-- Success/Result State -->
+        <div class="result-state hidden">
+            <div class="result-header">
+                <span class="badge model-badge" id="res-model-badge">Logistic Regression</span>
+                <span class="timestamp" id="res-timestamp"><i class="fa-solid fa-calendar-days"></i> Just Now</span>
+            </div>
+            
+            <!-- Dynamic Result Card -->
+            <div class="result-card" id="res-card">
+                <div class="verdict-icon-container">
+                    <i id="res-icon" class="fa-solid fa-circle-check"></i>
+                </div>
+                <div class="verdict-text">
+                    <h2 id="res-verdict">REAL NEWS</h2>
+                    <p id="res-description">The article content aligns with standard verified news writing characteristics.</p>
+                </div>
+            </div>
+            
+            <!-- Confidence Meter -->
+            <div class="metrics-section">
+                <h4>Prediction Confidence</h4>
+                <div class="gauge-container">
+                    <!-- SVG Circular Progress Bar -->
+                    <svg class="gauge-ring" width="160" height="160">
+                        <circle class="gauge-bg" cx="80" cy="80" r="70"></circle>
+                        <circle class="gauge-bar" cx="80" cy="80" r="70" id="gauge-bar-fill"></circle>
+                    </svg>
+                    <div class="gauge-label">
+                        <span class="value" id="gauge-value">92%</span>
+                        <span class="subtext">Confidence</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Extra extracted details if URL was analyzed -->
+            <div id="url-details-container" class="url-details-card hidden">
+                <h5><i class="fa-solid fa-circle-info"></i> Extracted Web Info</h5>
+                <p class="url-title"><strong>Title:</strong> <span id="extracted-title">-</span></p>
+                <div class="url-preview">
+                    <strong>Snippet Preview:</strong>
+                    <p id="extracted-preview">-</p>
+                </div>
+            </div>
+            
+            <!-- Action buttons -->
+            <div class="result-actions">
+                <button class="btn btn-secondary btn-sm" onclick="copyResult()">
+                    <i class="fa-solid fa-copy"></i> Copy Report
+                </button>
+                <a href="{{ url_for('history') }}" class="btn btn-secondary btn-sm">
+                    <i class="fa-solid fa-clock-rotate-left"></i> View History
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

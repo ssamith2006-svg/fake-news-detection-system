@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}VeriNews - Compare Models{% endblock %}
+{% block page_title %}Compare Models{% endblock %}
+{% block page_subtitle %}Evaluate parameters and compare prediction models side-by-side{% endblock %}
+
+{% block content %}
+{% if metrics %}
+    <!-- Model Champion Alert -->
+    {% set ns = namespace(best_model='', best_acc=0.0) %}
+    {% for model_name, data in metrics.items() %}
+        {% if data['accuracy'] > ns.best_acc %}
+            {% set ns.best_acc = data['accuracy'] %}
+            {% set ns.best_model = model_name %}
+        {% endif %}
+    {% endfor %}
+    
+    <div class="champion-banner glass-card glow-blue">
+        <div class="champion-icon">
+            <i class="fa-solid fa-trophy"></i>
+        </div>
+        <div class="champion-info">
+            <h4>Recommended Algorithm</h4>
+            <h2>{{ ns.best_model.replace('_', ' ').title() }} is currently performing best!</h2>
+            <p>Achieved a high accuracy of <strong>{{ (ns.best_acc * 100) | round(2) }}%</strong> on the validation set. This model is optimal for testing standard news text inputs.</p>
+        </div>
+    </div>
+
+    <!-- Details Table -->
+    <div class="panel-glass table-panel">
+        <div class="panel-header">
+            <h3><i class="fa-solid fa-table-list"></i> Side-by-Side Model Comparison Table</h3>
+            <p>Numerical comparison of precision, recall, accuracy, and training complexity indicators.</p>
+        </div>
+        
+        <div class="table-container">
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Algorithm Model Name</th>
+                        <th>Accuracy Score</th>
+                        <th>Precision Rating</th>
+                        <th>Recall Rate</th>
+                        <th>F1 Evaluation Index</th>
+                        <th>Recommendation status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for model_name, data in metrics.items() %}
+                        <tr class="{% if model_name == ns.best_model %}champion-row{% endif %}">
+                            <td>
+                                <strong>{{ model_name.replace('_', ' ').title() }}</strong>
+                                <small class="sub-label">
+                                    {% if model_name == 'logistic_regression' %}
+                                        Linear boundaries, fast fitting
+                                    {% elif model_name == 'naive_bayes' %}
+                                        Word frequency probability, quick
+                                    {% else %}
+                                        Decision tree ensemble, complex
+                                    {% endif %}
+                                </small>
+                            </td>
+                            <td class="numeric-val highlight">{{ (data['accuracy'] * 100) | round(2) }}%</td>
+                            <td class="numeric-val">{{ (data['precision'] * 100) | round(2) }}%</td>
+                            <td class="numeric-val">{{ (data['recall'] * 100) | round(2) }}%</td>
+                            <td class="numeric-val highlight">{{ (data['f1_score'] * 100) | round(2) }}%</td>
+                            <td>
+                                {% if model_name == ns.best_model %}
+                                    <span class="pill-badge champion">Best Performer</span>
+                                {% else %}
+                                    <span class="pill-badge active">Alternative Model</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Model Summaries Cards -->
+    <div class="algorithm-details-grid">
+        <div class="card-glass details-card">
+            <h4>Logistic Regression</h4>
+            <p>A statistical classification model that uses a logistic function to model a binary dependent variable. Performs exceptionally well with high-dimensional text vectors and acts as a powerful baseline with rapid validation times.</p>
+            <ul>
+                <li><i class="fa-regular fa-circle-check"></i> High inference speeds</li>
+                <li><i class="fa-regular fa-circle-check"></i> Resilient to overfitting on text</li>
+                <li><i class="fa-regular fa-circle-check"></i> Outputs precise class probability scores</li>
+            </ul>
+        </div>
+        
+        <div class="card-glass details-card">
+            <h4>Naive Bayes</h4>
+            <p>Based on Bayes' Theorem with independence assumptions between features. Standard for NLP because it computes posterior probabilities of word patterns extremely fast, functioning well even with small datasets.</p>
+            <ul>
+                <li><i class="fa-regular fa-circle-check"></i> Minimal computational overhead</li>
+                <li><i class="fa-regular fa-circle-check"></i> Fits very well on sparse matrix structures</li>
+                <li><i class="fa-regular fa-circle-check"></i> Solid performance for word occurrence weights</li>
+            </ul>
+        </div>
+        
+        <div class="card-glass details-card">
+            <h4>Random Forest</h4>
+            <p>An ensemble learning method that operates by constructing multiple decision trees during training. Delivers high accuracy by averaging outputs to prevent overfitting, though it occupies more system memory.</p>
+            <ul>
+                <li><i class="fa-regular fa-circle-check"></i> Handles non-linear feature relationships</li>
+                <li><i class="fa-regular fa-circle-check"></i> Strong generalizability</li>
+                <li><i class="fa-regular fa-circle-check"></i> High resistance to sample anomalies</li>
+            </ul>
+        </div>
+    </div>
+{% else %}
+    <!-- Empty / Not Trained State -->
+    <div class="empty-state panel-glass">
+        <div class="pulse-ring">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h2>Model Metrics Unavailable</h2>
+        <p>Please train the models before attempting to compare performance attributes.</p>
+        <div class="cli-command">
+            <code>python train_model.py</code>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

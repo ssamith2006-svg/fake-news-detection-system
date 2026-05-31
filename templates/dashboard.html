@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}VeriNews - Analytics Dashboard{% endblock %}
+{% block page_title %}Analytics Dashboard{% endblock %}
+{% block page_subtitle %}In-depth analysis of trained machine learning model parameters and performance metrics{% endblock %}
+
+{% block content %}
+{% if metrics %}
+    <!-- Model Cards Row -->
+    <div class="metrics-grid">
+        {% for model_name, data in metrics.items() %}
+            <div class="card-glass metric-card hover-glow">
+                <div class="card-header">
+                    <h3>{{ model_name.replace('_', ' ').title() }}</h3>
+                    <span class="badge badge-accent">Active</span>
+                </div>
+                
+                <div class="stats-row">
+                    <div class="stat-box">
+                        <span class="stat-value">{{ (data['accuracy'] * 100) | round(1) }}%</span>
+                        <span class="stat-label">Accuracy</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-value">{{ (data['f1_score'] * 100) | round(1) }}%</span>
+                        <span class="stat-label">F1-Score</span>
+                    </div>
+                </div>
+                
+                <div class="mini-metrics">
+                    <div class="mini-metric">
+                        <span>Precision</span>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width: {{ data['precision'] * 100 }}%; background: var(--cyber-blue);"></div>
+                        </div>
+                        <span class="percent">{{ (data['precision'] * 100) | round(1) }}%</span>
+                    </div>
+                    <div class="mini-metric">
+                        <span>Recall</span>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width: {{ data['recall'] * 100 }}%; background: var(--cyber-red);"></div>
+                        </div>
+                        <span class="percent">{{ (data['recall'] * 100) | round(1) }}%</span>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Visualizations Section -->
+    <div class="visuals-grid">
+        <!-- Model Performance Comparison -->
+        <div class="panel-glass visual-panel span-full">
+            <div class="panel-header">
+                <h3><i class="fa-solid fa-chart-simple"></i> ML Models Performance Metrics</h3>
+                <p>Comparative scores across accuracy, precision, recall, and F1 index parameters.</p>
+            </div>
+            <div class="visual-content text-center">
+                <img src="{{ url_for('static', filename='charts/model_comparison.png') }}" alt="Models Performance Chart" class="responsive-chart">
+            </div>
+        </div>
+        
+        <!-- Confusion Matrices -->
+        <div class="panel-glass visual-panel">
+            <div class="panel-header">
+                <h3><i class="fa-solid fa-square-check"></i> Logistic Regression Confusion Matrix</h3>
+                <p>Validation classifications: true positives, true negatives, false hits, and false misses.</p>
+            </div>
+            <div class="visual-content text-center">
+                <img src="{{ url_for('static', filename='charts/logistic_regression_cm.png') }}" alt="Logistic Regression Confusion Matrix" class="responsive-chart">
+            </div>
+        </div>
+        
+        <div class="panel-glass visual-panel">
+            <div class="panel-header">
+                <h3><i class="fa-solid fa-square-check"></i> Naive Bayes Confusion Matrix</h3>
+                <p>Validation classifications: true positives, true negatives, false hits, and false misses.</p>
+            </div>
+            <div class="visual-content text-center">
+                <img src="{{ url_for('static', filename='charts/naive_bayes_cm.png') }}" alt="Naive Bayes Confusion Matrix" class="responsive-chart">
+            </div>
+        </div>
+    </div>
+{% else %}
+    <!-- Empty / Not Trained State -->
+    <div class="empty-state panel-glass">
+        <div class="pulse-ring">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h2>Model Metrics Unavailable</h2>
+        <p>It seems that the classification models haven't been trained yet. Run the training script to evaluate the classifiers and generate the analytics dashboard visualizations.</p>
+        <div class="cli-command">
+            <code>python train_model.py</code>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

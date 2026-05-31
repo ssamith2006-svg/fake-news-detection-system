@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Fake News Detection System{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h2>VeriNews</h2>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="{{ url_for('index') }}" class="menu-item {% if request.path == '/' %}active{% endif %}" id="nav-home">
+                    <i class="fa-solid fa-square-poll-horizontal"></i>
+                    <span>Predictor</span>
+                </a>
+                <a href="{{ url_for('dashboard') }}" class="menu-item {% if request.path == '/dashboard' %}active{% endif %}" id="nav-dashboard">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('compare') }}" class="menu-item {% if request.path == '/compare' %}active{% endif %}" id="nav-compare">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                    <span>Compare Models</span>
+                </a>
+                <a href="{{ url_for('history') }}" class="menu-item {% if request.path == '/history' %}active{% endif %}" id="nav-history">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Search History</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <p>Fake News Classifier</p>
+                <span class="badge">ML & NLP v1.0</span>
+            </div>
+        </aside>
+        
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header bar -->
+            <header class="content-header">
+                <div class="header-title">
+                    <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+                    <p>{% block page_subtitle %}Real-time analysis and machine learning insights{% endblock %}</p>
+                </div>
+                <div class="header-meta">
+                    <div class="system-status">
+                        <span class="status-indicator online"></span>
+                        <span>Engine Active</span>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Page Content Block -->
+            <div class="page-container">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    
+    <!-- Base Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+    
+    <!-- Main Script JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
